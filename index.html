@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GridGuard - 电力设备健康监测与预测性维护管理系统 | PRD & 高保真原型</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+            --grid-blue: #2563eb;
+            --grid-green: #10b981;
+            --grid-amber: #f59e0b;
+            --grid-red: #ef4444;
+            --grid-purple: #8b5cf6;
+            --grid-dark: #0f172a;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', Tahoma, Arial, Roboto, "Droid Sans", "Helvetica Neue", "Droid Sans Fallback", "Heiti SC", "Hiragino Sans GB", Simsun, sans-serif;
+            scroll-behavior: smooth;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        .heading-font {
+            font-family: 'Noto Serif SC', serif;
+        }
+        
+        .grid-gradient {
+            background: var(--primary-gradient);
+        }
+        
+        .grid-gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .dashboard-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .status-healthy {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        
+        .status-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        
+        .status-critical {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        
+        .nav-tab {
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab.active {
+            border-bottom-color: var(--grid-blue);
+            color: var(--grid-blue);
+        }
+        
+        .energy-flow {
+            animation: flow 3s infinite linear;
+        }
+        
+        @keyframes flow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .pulse-alert {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .smooth-transition {
+            transition: all 0.3s ease;
+        }
+        
+        .mermaid-container {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .data-point {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .grid-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.3), transparent);
+        }
+        
+        .chart-container {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 41, 59, 0.6) 100%);
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-grid-dark text-gray-200">
+    <!-- 导航栏 -->
+    <header class="sticky top-0 z-50 bg-gray-900/90 backdrop-blur-md border-b border-gray-800">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="w-10 h-10 grid-gradient rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-bolt text-white text-xl"></i>
+                </div>
+                <h1 class="heading-font text-2xl font-bold">Grid<span class="grid-gradient-text">Guard</span></h1>
+                <div class="ml-4 text-sm text-gray-400 hidden md:block">电力设备健康监测与预测性维护管理系统（面试作品样例）</div>
+            </div>
+            <div class="flex space-x-6">
+                <a href="#prd" class="nav-tab py-2 font-medium">PRD文档</a>
+                <a href="#design-system" class="nav-tab py-2 font-medium">设计系统</a>
+                <a href="#prototype" class="nav-tab py-2 font-medium active">大屏原型</a>
+                <a href="#contact" class="py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 smooth-transition">模拟演示</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 产品标题和简介 -->
+        <section class="text-center mb-16">
+            <div class="inline-flex px-4 py-2 bg-blue-900/30 text-blue-300 rounded-full font-medium mb-4 border border-blue-800/50">
+                <i class="fas fa-industry mr-2"></i>电力系统智能监测与预测性维护
+            </div>
+            <h1 class="heading-font text-5xl font-bold mb-6">Grid<span class="grid-gradient-text">Guard</span>电力设备健康管理系统</h1>
+            <p class="text-xl text-gray-400 max-w-4xl mx-auto">基于AI预测性维护的电力设备全生命周期健康管理系统，实时监测设备状态，预测故障风险，优化维护策略，保障电网安全稳定运行。</p>
+        </section>
+
+        <!-- PRD部分 -->
+        <section id="prd" class="mb-20">
+            <div class="flex items-center mb-8">
+                <div class="w-12 h-12 bg-blue-900/30 rounded-xl flex items-center justify-center mr-4 border border-blue-800/50">
+                    <i class="fas fa-file-alt text-blue-400 text-xl"></i>
+                </div>
+                <h2 class="heading-font text-3xl font-bold">产品需求文档(PRD)</h2>
+            </div>
+            
+            <!-- 文档信息 -->
+            <div class="dashboard-card p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4 text-gray-200">文档信息</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-800/50">
+                            <tr>
+                                <th class="p-3 border border-gray-700">版本</th>
+                                <th class="p-3 border border-gray-700">时间</th>
+                                <th class="p-3 border border-gray-700">更新人</th>
+                                <th class="p-3 border border-gray-700">内容</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-3 border border-gray-700">1.0</td>
+                                <td class="p-3 border border-gray-700">2020-03-15</td>
+                                <td class="p-3 border border-gray-700">骆健恒（电话13609082650）</td>
+                                <td class="p-3 border border-gray-700">创建初始PRD文档</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 相关文档 -->
+            <div class="dashboard-card p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4 text-gray-200">相关文档</h3>
+                <ul class="list-disc pl-5 space-y-2 text-gray-300">
+                    <li>《电力设备监测系统市场分析报告》v3.2</li>
+                    <li>《电力设备预测性维护技术白皮书》v2.1</li>
+                    <li>《电网运维痛点分析与需求调研》v4.0</li>
+                    <li>《GridGuard技术架构设计文档》v1.2</li>
+                    <li>《电力设备传感器数据标准》v2.3</li>
+                </ul>
+            </div>
+            
+            <!-- 一、需求背景 -->
+            <div class="dashboard-card p-6 mb-8">
+                <h3 class="text-xl font-bold mb-6 text-gray-200 border-b border-gray-700 pb-3">一、需求背景</h3>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold mb-3 text-blue-400">1. 解决什么问题？</h4>
+                    <p class="text-gray-300 mb-3">当前电力设备监测与维护面临的核心痛点：</p>
+                    <ul class="list-disc pl-5 space-y-2 text-gray-300">
+                        <li><strong>被动式维护</strong>：设备故障后才进行维修，导致非计划停机，影响供电可靠性</li>
+                        <li><strong>数据孤岛</strong>：设备监测数据分散在不同系统，缺乏统一分析和预警</li>
+                        <li><strong>人工依赖度高</strong>：设备状态判断依赖运维人员经验，缺乏科学决策支持</li>
+                        <li><strong>维护成本高</strong>：定期预防性维护导致过度维护，资源利用率低</li>
+                        <li><strong>风险预测难</strong>：无法提前预测设备故障，安全隐患难以及时发现</li>
+                        <li><strong>决策支持弱</strong>：缺乏可视化数据支持，管理决策缺乏数据依据</li>
+                    </ul>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold mb-3 text-blue-400">2. 覆盖多少用户？</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h5 class="font-bold mb-2 text-gray-200">核心用户群体：</h5>
+                            <ul class="list-disc pl-5 space-y-1 text-gray-300">
+                                <li>电网公司运维中心（国网、南网等）</li>
+                                <li>发电厂设备管理部（火电、水电、风电、光伏）</li>
+                                <li>变电站运维人员</li>
+                                <li>电力设备制造商服务团队</li>
+                                <li>电力监管部门</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 class="font-bold mb-2 text-gray-200">用户画像：</h5>
+                            <div class="bg-gray-800/50 p-4 rounded-lg border border-gray-700">
+                                <p class="font-medium text-gray-200">王工，45岁，变电站运维主管</p>
+                                <p class="text-sm text-gray-400 mt-1">"我们需要一个能实时监控所有设备健康状态，预测故障风险，并智能推荐维护方案的系统，而不是等到设备坏了才处理。"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold mb-3 text-blue-400">3. 上线计划？</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-800/50">
+                                <tr>
+                                    <th class="p-3 border border-gray-700">阶段</th>
+                                    <th class="p-3 border border-gray-700">时间</th>
+                                    <th class="p-3 border border-gray-700">里程碑</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">MVP</td>
+                                    <td class="p-3 border border-gray-700">2020 Q2</td>
+                                    <td class="p-3 border border-gray-700">核心设备监控、实时告警、基础健康评估</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">V2.0</td>
+                                    <td class="p-3 border border-gray-700">2020 Q4</td>
+                                    <td class="p-3 border border-gray-700">AI预测模型、维护工单管理、多维度分析</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">V3.0</td>
+                                    <td class="p-3 border border-gray-700">2021 Q2</td>
+                                    <td class="p-3 border border-gray-700">全生命周期管理、数字孪生、智能决策支持</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold mb-3 text-blue-400">4. 还需要准备什么？</h4>
+                    <ul class="list-disc pl-5 space-y-2 text-gray-300">
+                        <li>电力设备传感器数据接入标准制定与实施</li>
+                        <li>AI算法团队建立设备健康预测模型</li>
+                        <li>与电力设备制造商建立数据共享机制</li>
+                        <li>搭建高性能实时数据处理平台</li>
+                        <li>建立电力行业数据安全与隐私保护规范</li>
+                        <li>运维团队培训与系统部署</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-3 text-blue-400">5. 需求列表</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-800/50">
+                                <tr>
+                                    <th class="p-3 border border-gray-700">需求ID</th>
+                                    <th class="p-3 border border-gray-700">需求描述</th>
+                                    <th class="p-3 border border-gray-700">优先级</th>
+                                    <th class="p-3 border border-gray-700">状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">REQ-001</td>
+                                    <td class="p-3 border border-gray-700">全局设备健康状态总览大屏</td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-red-900/30 text-red-300 rounded-full text-xs font-medium border border-red-800/50">P0</span></td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-blue-900/30 text-blue-300 rounded-full text-xs font-medium border border-blue-800/50">设计中</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">REQ-002</td>
+                                    <td class="p-3 border border-gray-700">实时设备监测与告警系统</td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-red-900/30 text-red-300 rounded-full text-xs font-medium border border-red-800/50">P0</span></td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-blue-900/30 text-blue-300 rounded-full text-xs font-medium border border-blue-800/50">设计中</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">REQ-003</td>
+                                    <td class="p-3 border border-gray-700">AI设备健康预测与故障预警</td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-yellow-900/30 text-yellow-300 rounded-full text-xs font-medium border border-yellow-800/50">P1</span></td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-green-900/30 text-green-300 rounded-full text-xs font-medium border border-green-800/50">待评审</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">REQ-004</td>
+                                    <td class="p-3 border border-gray-700">预测性维护工单管理</td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-yellow-900/30 text-yellow-300 rounded-full text-xs font-medium border border-yellow-800/50">P1</span></td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-green-900/30 text-green-300 rounded-full text-xs font-medium border border-green-800/50">待评审</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">REQ-005</td>
+                                    <td class="p-3 border border-gray-700">设备全生命周期健康档案</td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-blue-900/30 text-blue-300 rounded-full text-xs font-medium border border-blue-800/50">P2</span></td>
+                                    <td class="p-3 border border-gray-700"><span class="inline-flex px-2 py-1 bg-gray-800 text-gray-300 rounded-full text-xs font-medium">待排期</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 二、方案概述 -->
+            <div class="dashboard-card p-6 mb-8">
+                <h3 class="text-xl font-bold mb-6 text-gray-200 border-b border-gray-700 pb-3">二、方案概述</h3>
+                
+                <div class="mb-8">
+                    <h4 class="text-lg font-bold mb-4 text-blue-400">2.1 核心业务流程</h4>
+                    <div class="mermaid-container">
+                        <div class="mermaid">
+                            graph TD
+                                A[设备传感器数据采集] --> B[实时数据流处理]
+                                B --> C{异常检测}
+                                C -->|正常| D[数据存储与分析]
+                                C -->|异常| E[实时告警触发]
+                                D --> F[设备健康度评估]
+                                F --> G{健康状态}
+                                G -->|健康| H[正常监控]
+                                G -->|亚健康| I[预警通知]
+                                G -->|故障风险| J[故障预测]
+                                J --> K[生成预测性维护工单]
+                                K --> L[维护任务分配]
+                                L --> M[维护执行与记录]
+                                M --> N[设备健康状态更新]
+                                N --> A
+                                E --> O[告警中心]
+                                O --> P[运维人员处理]
+                                P --> M
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4 text-blue-400">2.2 核心功能流程示意</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-gradient-to-br from-blue-900/20 to-blue-900/10 p-5 rounded-xl border border-blue-800/30">
+                            <div class="w-12 h-12 bg-blue-900/30 rounded-lg flex items-center justify-center mb-4 border border-blue-800/50">
+                                <i class="fas fa-heartbeat text-blue-400 text-xl"></i>
+                            </div>
+                            <h5 class="font-bold mb-2 text-gray-200">健康监测流程</h5>
+                            <p class="text-sm text-gray-400">数据采集 → 实时处理 → 状态评估 → 健康度计算 → 可视化展示</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-green-900/20 to-green-900/10 p-5 rounded-xl border border-green-800/30">
+                            <div class="w-12 h-12 bg-green-900/30 rounded-lg flex items-center justify-center mb-4 border border-green-800/50">
+                                <i class="fas fa-brain text-green-400 text-xl"></i>
+                            </div>
+                            <h5 class="font-bold mb-2 text-gray-200">预测分析流程</h5>
+                            <p class="text-sm text-gray-400">历史数据分析 → 特征提取 → AI模型预测 → 风险评估 → 预警生成</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-purple-900/20 to-purple-900/10 p-5 rounded-xl border border-purple-800/30">
+                            <div class="w-12 h-12 bg-purple-900/30 rounded-lg flex items-center justify-center mb-4 border border-purple-800/50">
+                                <i class="fas fa-tools text-purple-400 text-xl"></i>
+                            </div>
+                            <h5 class="font-bold mb-2 text-gray-200">维护管理流程</h5>
+                            <p class="text-sm text-gray-400">工单创建 → 任务分配 → 维护执行 → 结果记录 → 效果评估</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 三、细节方案 -->
+            <div class="dashboard-card p-6 mb-8">
+                <h3 class="text-xl font-bold mb-6 text-gray-200 border-b border-gray-700 pb-3">三、细节方案</h3>
+                
+                <div class="mb-8">
+                    <h4 class="text-lg font-bold mb-4 text-blue-400">3.1 全局监控大屏</h4>
+                    <p class="text-gray-300 mb-4">为电力运维中心设计的高信息密度监控大屏，集成设备状态、告警、预测分析等关键信息，支持多维度数据可视化。</p>
+                    
+                    <div class="pl-6 border-l-4 border-blue-800/50 mb-6">
+                        <h5 class="font-bold mb-2 text-gray-200">3.1.1 地理信息可视化</h5>
+                        <p class="text-gray-300">基于GIS地图展示变电站、输电线路等设备分布，颜色编码表示设备健康状态，支持钻取查看详细数据。</p>
+                    </div>
+                    
+                    <div class="pl-6 border-l-4 border-blue-800/50">
+                        <h5 class="font-bold mb-2 text-gray-200">3.1.2 关键指标仪表盘</h5>
+                        <p class="text-gray-300">设备健康指数、故障预测准确率、维护及时率等关键指标通过仪表盘、趋势图等方式实时展示。</p>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h4 class="text-lg font-bold mb-4 text-blue-400">3.2 AI预测性维护</h4>
+                    <p class="text-gray-300 mb-4">基于机器学习算法分析设备历史数据，预测设备故障风险，提前生成维护建议，变被动维修为主动预防。</p>
+                    
+                    <div class="pl-6 border-l-4 border-green-800/50 mb-6">
+                        <h5 class="font-bold mb-2 text-gray-200">3.2.1 设备健康度预测模型</h5>
+                        <p class="text-gray-300">整合设备运行数据、环境数据、维护历史，构建多维度健康度评估模型，预测设备剩余使用寿命。</p>
+                    </div>
+                    
+                    <div class="pl-6 border-l-4 border-green-800/50">
+                        <h5 class="font-bold mb-2 text-gray-200">3.2.2 智能维护建议引擎</h5>
+                        <p class="text-gray-300">根据预测结果自动生成维护建议，包括维护内容、优先级、预计耗时和所需资源。</p>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h4 class="text-lg font-bold mb-4 text-blue-400">3.3 维护工单管理</h4>
+                    <p class="text-gray-300 mb-4">完整的维护工单生命周期管理，从创建、分配到执行、验收的全流程数字化管理。</p>
+                    
+                    <div class="pl-6 border-l-4 border-purple-800/50">
+                        <h5 class="font-bold mb-2 text-gray-200">3.3.1 智能工单分配</h5>
+                        <p class="text-gray-300">根据维护任务类型、紧急程度、人员技能和地理位置，智能分配工单给合适的运维人员。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 四、非功能性需求 -->
+            <div class="dashboard-card p-6 mb-8">
+                <h3 class="text-xl font-bold mb-6 text-gray-200 border-b border-gray-700 pb-3">四、非功能性需求</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gray-800/30 p-5 rounded-xl border border-gray-700">
+                        <h4 class="font-bold mb-3 text-gray-200">4.1 性能需求</h4>
+                        <ul class="list-disc pl-5 space-y-1 text-gray-300 text-sm">
+                            <li>大屏数据刷新延迟 < 3秒</li>
+                            <li>支持10万+设备并发监测</li>
+                            <li>告警响应时间 < 5秒</li>
+                            <li>预测模型计算时间 < 30秒</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-gray-800/30 p-5 rounded-xl border border-gray-700">
+                        <h4 class="font-bold mb-3 text-gray-200">4.2 安全需求</h4>
+                        <ul class="list-disc pl-5 space-y-1 text-gray-300 text-sm">
+                            <li>电力监控系统安全防护规定合规</li>
+                            <li>数据全链路加密传输</li>
+                            <li>多级权限控制与操作审计</li>
+                            <li>7×24小时安全监控</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-gray-800/30 p-5 rounded-xl border border-gray-700">
+                        <h4 class="font-bold mb-3 text-gray-200">4.3 兼容性需求</h4>
+                        <ul class="list-disc pl-5 space-y-1 text-gray-300 text-sm">
+                            <li>支持4K及以上大屏分辨率</li>
+                            <li>兼容主流电力监控数据协议</li>
+                            <li>支持Windows/Linux服务器环境</li>
+                            <li>主流浏览器Chrome/Firefox/Safari</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 五、评估与风险 -->
+            <div class="dashboard-card p-6">
+                <h3 class="text-xl font-bold mb-6 text-gray-200 border-b border-gray-700 pb-3">五、评估与风险</h3>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold mb-3 text-blue-400">5.1 评估指标</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-blue-900/20 p-4 rounded-lg text-center border border-blue-800/30">
+                            <div class="text-2xl font-bold text-blue-300">30%↓</div>
+                            <div class="text-sm text-gray-400">非计划停机减少</div>
+                        </div>
+                        <div class="bg-green-900/20 p-4 rounded-lg text-center border border-green-800/30">
+                            <div class="text-2xl font-bold text-green-300">25%↓</div>
+                            <div class="text-sm text-gray-400">维护成本降低</div>
+                        </div>
+                        <div class="bg-purple-900/20 p-4 rounded-lg text-center border border-purple-800/30">
+                            <div class="text-2xl font-bold text-purple-300">85%↑</div>
+                            <div class="text-sm text-gray-400">故障预测准确率</div>
+                        </div>
+                        <div class="bg-amber-900/20 p-4 rounded-lg text-center border border-amber-800/30">
+                            <div class="text-2xl font-bold text-amber-300">40%↑</div>
+                            <div class="text-sm text-gray-400">维护响应效率</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-3 text-blue-400">5.2 潜在风险</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-gray-800/50">
+                                <tr>
+                                    <th class="p-3 border border-gray-700">风险类型</th>
+                                    <th class="p-3 border border-gray-700">描述</th>
+                                    <th class="p-3 border border-gray-700">应对策略</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">数据质量风险</td>
+                                    <td class="p-3 border border-gray-700">设备传感器数据不准确或不完整</td>
+                                    <td class="p-3 border border-gray-700">数据清洗与验证机制，异常数据标注</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">算法准确性风险</td>
+                                    <td class="p-3 border border-gray-700">预测模型准确率达不到预期</td>
+                                    <td class="p-3 border border-gray-700">多模型对比验证，持续优化迭代</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 border border-gray-700">系统集成风险</td>
+                                    <td class="p-3 border border-gray-700">与现有电力系统集成困难</td>
+                                    <td class="p-3 border border-gray-700">制定标准接口规范，分阶段实施</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 设计系统构建与风格定义 -->
+        <section id="design-system" class="mb-20">
+            <div class="flex items-center mb-8">
+                <div class="w-12 h-12 bg-purple-900/30 rounded-xl flex items-center justify-center mr-4 border border-purple-800/50">
+                    <i class="fas fa-palette text-purple-400 text-xl"></i>
+                </div>
+                <h2 class="heading-font text-3xl font-bold">设计系统构建与风格定义</h2>
+            </div>
+            
+            <div class="dashboard-card p-8 mb-8">
+                <h3 class="text-2xl font-bold mb-6 text-gray-200 border-b border-gray-700 pb-3">设计理念：科技感与专业性的平衡</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+                    <div>
+                        <h4 class="text-lg font-bold mb-4 text-blue-400">视觉风格</h4>
+                        <p class="text-gray-300 mb-4">GridGuard采用"工业科技美学"设计理念，融合电力行业专业性与前沿科技感：</p>
+                        <ul class="list-disc pl-5 space-y-2 text-gray-300">
+                            <li><strong>深色主题设计</strong>：减少长时间监控视觉疲劳，突出数据可视化</li>
+                            <li><strong>工业级数据可视化</strong>：仪表盘、雷达图、热力图等专业图表</li>
+                            <li><strong>信息密度优化</strong>：大屏适配的高信息密度布局，关键信息一眼可见</li>
+                            <li><strong>状态色彩编码</strong>：绿色(健康)、黄色(预警)、红色(故障)直观状态指示</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold mb-4 text-blue-400">色彩系统</h4>
+                        <div class="flex space-x-4 mb-4">
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 bg-gradient-to-br from-blue-900 to-blue-700 rounded-lg mb-2 border border-blue-600"></div>
+                                <span class="text-sm text-gray-300">科技蓝</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 bg-gradient-to-br from-green-900 to-green-700 rounded-lg mb-2 border border-green-600"></div>
+                                <span class="text-sm text-gray-300">安全绿</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 bg-gradient-to-br from-amber-900 to-amber-700 rounded-lg mb-2 border border-amber-600"></div>
+                                <span class="text-sm text-gray-300">预警黄</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 bg-gradient-to-br from-gray-900 to-gray-800 rounded-lg mb-2 border border-gray-700"></div>
+                                <span class="text-sm text-gray-300">深空灰</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-300">色彩系统遵循电力行业惯例，同时增加科技感渐变，蓝色代表科技与稳定，绿色代表安全与正常，黄色代表预警，红色代表危险。</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4 text-blue-400">核心设计原则</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-gradient-to-br from-blue-900/20 to-blue-900/10 p-5 rounded-xl border border-blue-800/30">
+                            <div class="w-10 h-10 bg-blue-900/30 rounded-lg flex items-center justify-center mb-4 border border-blue-800/50">
+                                <i class="fas fa-eye text-blue-400"></i>
+                            </div>
+                            <h5 class="font-bold mb-2 text-gray-200">全局视野</h5>
+                            <p class="text-sm text-gray-400">大屏全局监控，关键指标与异常状态3秒内可感知</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-green-900/20 to-green-900/10 p-5 rounded-xl border border-green-800/30">
+                            <div class="w-10 h-10 bg-green-900/30 rounded-lg flex items-center justify-center mb-4 border border-green-800/50">
+                                <i class="fas fa-layer-group text-green-400"></i>
+                            </div>
+                            <h5 class="font-bold mb-2 text-gray-200">分层钻取</h5>
+                            <p class="text-sm text-gray-400">从全局到细节的分层信息架构，支持深度分析</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-purple-900/20 to-purple-900/10 p-5 rounded-xl border border-purple-800/30">
+                            <div class="w-10 h-10 bg-purple-900/30 rounded-lg flex items-center justify-center mb-4 border border-purple-800/50">
+                                <i class="fas fa-bell text-purple-400"></i>
+                            </div>
+                            <h5 class="font-bold mb-2 text-gray-200">主动预警</h5>
+                            <p class="text-sm text-gray-400">异常状态主动提示，预测性预警而非被动响应</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card p-8">
+                <h3 class="text-2xl font-bold mb-6 text-gray-200 border-b border-gray-700 pb-3">用户痛点与设计解决方案映射</h3>
+                
+                <div class="mermaid-container mb-8">
+                    <div class="mermaid">
+                        graph LR
+                            A[用户痛点] --> B[设计解决方案]
+                            A1[被动式维护] --> B1[AI预测性预警]
+                            A2[数据孤岛] --> B2[统一数据可视化大屏]
+                            A3[人工判断依赖] --> B3[智能健康度评估]
+                            A4[维护成本高] --> B4[优化维护策略推荐]
+                            
+                            B1 --> C[设计实现]
+                            B2 --> C
+                            B3 --> C
+                            B4 --> C
+                            
+                            C --> D1[预测性告警卡片]
+                            C --> D2[全局监控仪表盘]
+                            C --> D3[设备健康度可视化]
+                            C --> D4[维护工单优化建议]
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gradient-to-br from-blue-900/20 to-blue-900/10 p-5 rounded-xl border border-blue-800/30">
+                        <h5 class="font-bold mb-3 text-blue-400">痛点1：被动式维护</h5>
+                        <p class="text-gray-300 mb-3">传统电力设备维护通常是故障发生后再维修，导致非计划停机和供电中断。</p>
+                        <div class="flex items-center text-sm text-blue-300">
+                            <i class="fas fa-lightbulb mr-2"></i>
+                            <span><strong>解决方案</strong>：AI预测性预警 + 维护工单提前生成</span>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-900/20 to-green-900/10 p-5 rounded-xl border border-green-800/30">
+                        <h5 class="font-bold mb-3 text-green-400">痛点2：数据孤岛</h5>
+                        <p class="text-gray-300 mb-3">设备监测数据分散在不同系统和平台，缺乏统一分析和全局视图。</p>
+                        <div class="flex items-center text-sm text-green-300">
+                            <i class="fas fa-lightbulb mr-2"></i>
+                            <span><strong>解决方案</strong>：统一监控大屏 + 多维度数据集成</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 高保真原型设计 -->
+        <section id="prototype" class="mb-20">
+            <div class="flex items-center mb-8">
+                <div class="w-12 h-12 bg-amber-900/30 rounded-xl flex items-center justify-center mr-4 border border-amber-800/50">
+                    <i class="fas fa-desktop text-amber-400 text-xl"></i>
+                </div>
+                <h2 class="heading-font text-3xl font-bold">大屏高保真交互原型</h2>
+            </div>
+            
+            <!-- 原型展示区域 -->
+            <div class="dashboard-card p-6 mb-10">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="text-2xl font-bold text-gray-200">电力设备健康监测大屏 - GridGuard控制中心</h3>
+                    <div class="text-sm text-gray-400">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        模拟4K大屏监控界面，点击交互元素体验功能
+                    </div>
+                </div>
+                
+                <!-- 大屏模拟器 -->
+                <div class="relative bg-gray-900 rounded-xl overflow-hidden border border-gray-800 mb-8">
+                    <!-- 大屏顶部状态栏 -->
+                    <div class="bg-gray-800/70 px-6 py-3 flex justify-between items-center border-b border-gray-700">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 grid-gradient rounded-lg flex items-center justify-center mr-3">
+                                <i class="fas fa-bolt text-white text-sm"></i>
+                            </div>
+                            <span class="font-bold text-gray-200">GridGuard控制中心</span>
+                            <span class="ml-4 text-sm text-gray-400">华东电网监控大屏</span>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="text-sm">
+                                <span class="text-gray-400">系统状态：</span>
+                                <span class="text-green-400 font-medium">正常运行</span>
+                            </div>
+                            <div class="text-sm">
+                                <span class="text-gray-400">当前时间：</span>
+                                <span class="text-gray-300">2021-03-15 14:30:25</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                                <span class="text-sm text-gray-400">数据更新：实时</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 大屏主内容区 -->
+                    <div class="p-6">
+                        <!-- 第一行：关键指标 -->
+                        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+                            <div class="dashboard-card p-4 proto-interactive" data-action="overview">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="text-gray-400 text-sm">设备健康指数</div>
+                                    <i class="fas fa-heartbeat text-blue-400"></i>
+                                </div>
+                                <div class="text-3xl font-bold text-green-400">92.5<sub class="text-base text-gray-400">%</sub></div>
+                                <div class="text-xs text-gray-500 mt-1">较昨日 +0.3%</div>
+                                <div class="w-full bg-gray-700 h-1 mt-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-green-500 to-green-400 h-full" style="width: 92.5%;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="dashboard-card p-4 proto-interactive" data-action="alerts">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="text-gray-400 text-sm">当前告警</div>
+                                    <i class="fas fa-exclamation-triangle text-amber-400"></i>
+                                </div>
+                                <div class="text-3xl font-bold text-amber-400">8</div>
+                                <div class="text-xs text-gray-500 mt-1">其中3个为高级别</div>
+                                <div class="flex space-x-2 mt-2">
+                                    <span class="px-2 py-1 bg-red-900/30 text-red-300 rounded-full text-xs">紧急 ×2</span>
+                                    <span class="px-2 py-1 bg-amber-900/30 text-amber-300 rounded-full text-xs">重要 ×6</span>
+                                </div>
+                            </div>
+                            
+                            <div class="dashboard-card p-4 proto-interactive" data-action="predictions">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="text-gray-400 text-sm">预测性维护</div>
+                                    <i class="fas fa-brain text-purple-400"></i>
+                                </div>
+                                <div class="text-3xl font-bold text-purple-400">15</div>
+                                <div class="text-xs text-gray-500 mt-1">未来7天内建议维护</div>
+                                <div class="flex space-x-2 mt-2">
+                                    <span class="px-2 py-1 bg-blue-900/30 text-blue-300 rounded-full text-xs">高优先级 ×5</span>
+                                    <span class="px-2 py-1 bg-gray-800 text-gray-300 rounded-full text-xs">中优先级 ×10</span>
+                                </div>
+                            </div>
+                            
+                            <div class="dashboard-card p-4 proto-interactive" data-action="efficiency">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="text-gray-400 text-sm">维护效率</div>
+                                    <i class="fas fa-chart-line text-green-400"></i>
+                                </div>
+                                <div class="text-3xl font-bold text-blue-400">94.2<sub class="text-base text-gray-400">%</sub></div>
+                                <div class="text-xs text-gray-500 mt-1">按时完成率</div>
+                                <div class="w-full bg-gray-700 h-1 mt-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-blue-500 to-blue-400 h-full" style="width: 94.2%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 第二行：地图与设备分布 -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                            <div class="lg:col-span-2 dashboard-card p-4">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h4 class="text-lg font-bold text-gray-200">设备分布与状态地图</h4>
+                                    <div class="text-sm text-gray-400">
+                                        <span class="mr-4">华东电网 · 256个监测点</span>
+                                        <button class="px-3 py-1 bg-blue-900/30 text-blue-300 rounded-lg text-sm hover:bg-blue-800/30 smooth-transition">实时刷新</button>
+                                    </div>
+                                </div>
+                                
+                                <!-- 模拟地图 -->
+                                <div class="relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-lg h-64 overflow-hidden">
+                                    <!-- 模拟电力网络 -->
+                                    <div class="absolute inset-0">
+                                        <!-- 主要输电线路 -->
+                                        <div class="absolute top-1/4 left-1/4 w-1/2 h-1 grid-line" style="transform: rotate(30deg);"></div>
+                                        <div class="absolute top-1/3 right-1/4 w-1/3 h-1 grid-line" style="transform: rotate(-15deg);"></div>
+                                        <div class="absolute bottom-1/3 left-1/3 w-2/5 h-1 grid-line" style="transform: rotate(45deg);"></div>
+                                        
+                                        <!-- 变电站节点 -->
+                                        <div class="data-point bg-green-500/80" style="top: 30%; left: 30%;"></div>
+                                        <div class="data-point bg-green-500/80" style="top: 40%; left: 50%;"></div>
+                                        <div class="data-point bg-amber-500/80 pulse-alert" style="top: 60%; left: 40%;"></div>
+                                        <div class="data-point bg-green-500/80" style="top: 50%; left: 70%;"></div>
+                                        <div class="data-point bg-red-500/80 pulse-alert" style="top: 70%; left: 60%;"></div>
+                                        <div class="data-point bg-green-500/80" style="top: 35%; left: 65%;"></div>
+                                        
+                                        <!-- 节点标签 -->
+                                        <div class="absolute text-xs text-gray-300" style="top: 28%; left: 32%;">南京变</div>
+                                        <div class="absolute text-xs text-gray-300" style="top: 38%; left: 52%;">上海变</div>
+                                        <div class="absolute text-xs text-amber-300 font-medium" style="top: 58%; left: 42%;">杭州变</div>
+                                        <div class="absolute text-xs text-gray-300" style="top: 48%; left: 72%;">苏州变</div>
+                                        <div class="absolute text-xs text-red-300 font-medium" style="top: 68%; left: 62%;">宁波变</div>
+                                    </div>
+                                    
+                                    <!-- 图例 -->
+                                    <div class="absolute bottom-4 left-4 bg-gray-900/80 backdrop-blur-sm rounded-lg p-3 border border-gray-700">
+                                        <div class="text-sm font-medium text-gray-300 mb-2">设备状态图例</div>
+                                        <div class="flex space-x-4">
+                                            <div class="flex items-center">
+                                                <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                                                <span class="text-xs text-gray-400">健康</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <div class="w-3 h-3 bg-amber-500 rounded-full mr-2"></div>
+                                                <span class="text-xs text-gray-400">预警</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
+                                                <span class="text-xs text-gray-400">故障</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="dashboard-card p-4">
+                                <h4 class="text-lg font-bold text-gray-200 mb-4">设备健康状态分布</h4>
+                                
+                                <!-- 状态分布饼图模拟 -->
+                                <div class="flex justify-center mb-4">
+                                    <div class="relative w-40 h-40">
+                                        <!-- 饼图 -->
+                                        <div class="absolute inset-0 rounded-full border-8 border-green-500/70" style="clip-path: polygon(50% 50%, 50% 0, 100% 0, 100% 100%, 0 100%, 0 50%);"></div>
+                                        <div class="absolute inset-0 rounded-full border-8 border-amber-500/70" style="clip-path: polygon(50% 50%, 100% 0, 100% 50%, 50% 50%);"></div>
+                                        <div class="absolute inset-0 rounded-full border-8 border-red-500/70" style="clip-path: polygon(50% 50%, 100% 50%, 100% 100%, 50% 50%);"></div>
+                                        
+                                        <!-- 中心文字 -->
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <div class="text-center">
+                                                <div class="text-2xl font-bold text-gray-200">256</div>
+                                                <div class="text-xs text-gray-400">总设备数</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 状态详情 -->
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                                            <span class="text-sm text-gray-300">健康设备</span>
+                                        </div>
+                                        <div class="text-sm font-medium text-gray-200">214 <span class="text-gray-500">(83.6%)</span></div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 bg-amber-500 rounded-full mr-2"></div>
+                                            <span class="text-sm text-gray-300">预警设备</span>
+                                        </div>
+                                        <div class="text-sm font-medium text-gray-200">34 <span class="text-gray-500">(13.3%)</span></div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center">
+                                            <div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
+                                            <span class="text-sm text-gray-300">故障设备</span>
+                                        </div>
+                                        <div class="text-sm font-medium text-gray-200">8 <span class="text-gray-500">(3.1%)</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 第三行：告警与预测 -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="dashboard-card p-4">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h4 class="text-lg font-bold text-gray-200">实时告警列表</h4>
+                                    <div class="text-sm text-gray-400">最近24小时 · 共42条</div>
+                                </div>
+                                
+                                <div class="space-y-3 max-h-64 overflow-y-auto scrollbar-thin pr-2">
+                                    <!-- 告警项 -->
+                                    <div class="p-3 bg-red-900/20 rounded-lg border border-red-800/30 proto-interactive" data-action="alert-detail">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <div class="flex items-center mb-1">
+                                                    <span class="px-2 py-1 bg-red-900/50 text-red-300 rounded text-xs mr-2">紧急</span>
+                                                    <span class="text-sm font-medium text-gray-200">宁波变电站 · 主变压器</span>
+                                                </div>
+                                                <p class="text-xs text-gray-400 mb-2">变压器油温异常升高，超过阈值15%</p>
+                                                <div class="text-xs text-gray-500">14:25:33 · 设备ID: NB-TR-001</div>
+                                            </div>
+                                            <div class="text-xs text-gray-400">2分钟前</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-3 bg-amber-900/20 rounded-lg border border-amber-800/30 proto-interactive" data-action="alert-detail">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <div class="flex items-center mb-1">
+                                                    <span class="px-2 py-1 bg-amber-900/50 text-amber-300 rounded text-xs mr-2">重要</span>
+                                                    <span class="text-sm font-medium text-gray-200">杭州变电站 · 断路器</span>
+                                                </div>
+                                                <p class="text-xs text-gray-400 mb-2">分合闸次数接近维护阈值</p>
+                                                <div class="text-xs text-gray-500">13:42:15 · 设备ID: HZ-CB-003</div>
+                                            </div>
+                                            <div class="text-xs text-gray-400">48分钟前</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-3 bg-blue-900/20 rounded-lg border border-blue-800/30 proto-interactive" data-action="alert-detail">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <div class="flex items-center mb-1">
+                                                    <span class="px-2 py-1 bg-blue-900/50 text-blue-300 rounded text-xs mr-2">预测</span>
+                                                    <span class="text-sm font-medium text-gray-200">上海变电站 · GIS设备</span>
+                                                </div>
+                                                <p class="text-xs text-gray-400 mb-2">AI预测未来7天内故障概率82%</p>
+                                                <div class="text-xs text-gray-500">11:20:05 · 设备ID: SH-GIS-002</div>
+                                            </div>
+                                            <div class="text-xs text-gray-400">3小时前</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4 text-center">
+                                    <button class="px-4 py-2 bg-gray-800 text-gray-300 rounded-lg text-sm hover:bg-gray-700 smooth-transition w-full" data-action="view-all-alerts">查看全部告警</button>
+                                </div>
+                            </div>
+                            
+                            <div class="dashboard-card p-4">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h4 class="text-lg font-bold text-gray-200">预测性维护建议</h4>
+                                    <div class="text-sm text-gray-400">基于AI模型分析</div>
+                                </div>
+                                
+                                <div class="space-y-3 max-h-64 overflow-y-auto scrollbar-thin pr-2">
+                                    <!-- 维护建议项 -->
+                                    <div class="p-3 bg-gradient-to-r from-blue-900/20 to-blue-900/10 rounded-lg border border-blue-800/30 proto-interactive" data-action="maintenance-detail">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <div class="text-sm font-medium text-gray-200">南京变电站 · 主变压器</div>
+                                            <span class="px-2 py-1 bg-blue-900/50 text-blue-300 rounded text-xs">高优先级</span>
+                                        </div>
+                                        <p class="text-xs text-gray-400 mb-2">预测剩余寿命：142天，建议提前维护</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="text-xs text-gray-500">设备ID: NJ-TR-001</div>
+                                            <div class="text-xs text-blue-400">建议时间：3月18日</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-3 bg-gradient-to-r from-blue-900/20 to-blue-900/10 rounded-lg border border-blue-800/30 proto-interactive" data-action="maintenance-detail">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <div class="text-sm font-medium text-gray-200">苏州变电站 · 断路器</div>
+                                            <span class="px-2 py-1 bg-gray-800 text-gray-300 rounded text-xs">中优先级</span>
+                                        </div>
+                                        <p class="text-xs text-gray-400 mb-2">分合闸次数即将达到阈值，建议检查</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="text-xs text-gray-500">设备ID: SZ-CB-005</div>
+                                            <div class="text-xs text-blue-400">建议时间：3月22日</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-3 bg-gradient-to-r from-blue-900/20 to-blue-900/10 rounded-lg border border-blue-800/30 proto-interactive" data-action="maintenance-detail">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <div class="text-sm font-medium text-gray-200">上海变电站 · 保护装置</div>
+                                            <span class="px-2 py-1 bg-blue-900/50 text-blue-300 rounded text-xs">高优先级</span>
+                                        </div>
+                                        <p class="text-xs text-gray-400 mb-2">软件版本需要升级，存在已知漏洞</p>
+                                        <div class="flex justify-between items-center">
+                                            <div class="text-xs text-gray-500">设备ID: SH-PR-003</div>
+                                            <div class="text-xs text-blue-400">建议时间：3月19日</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4 text-center">
+                                    <button class="px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-lg text-sm hover:opacity-90 smooth-transition w-full" data-action="create-workorder">一键生成维护工单</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 大屏底部状态栏 -->
+                    <div class="bg-gray-800/70 px-6 py-3 flex justify-between items-center border-t border-gray-700 text-sm text-gray-400">
+                        <div>数据来源：华东电网监测系统 · 最后更新：14:30:25</div>
+                        <div>监控中设备：256台 · 告警响应时间：平均2.3秒</div>
+                    </div>
+                </div>
+                
+                <!-- 设计说明 -->
+                <div class="bg-gradient-to-r from-gray-900 to-gray-800 rounded-xl p-6 border border-gray-700">
+                    <h4 class="text-xl font-bold mb-4 text-gray-200">大屏设计说明</h4>
+                    <p class="text-gray-300 mb-6">GridGuard大屏监控界面专为电力运维中心设计，采用高信息密度布局和深色主题，确保运维人员能够快速获取关键信息，及时响应设备异常。</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-gray-800/50 p-5 rounded-lg border border-gray-700">
+                            <h5 class="font-bold mb-3 text-blue-400">设计亮点</h5>
+                            <ul class="list-disc pl-5 space-y-2 text-gray-300 text-sm">
+                                <li><strong>全局状态一眼可见</strong>：关键指标卡片展示核心数据，异常状态立即感知</li>
+                                <li><strong>地理可视化</strong>：GIS地图直观展示设备分布与状态，快速定位问题</li>
+                                <li><strong>预测性预警</strong>：AI算法提前预测设备故障，变被动为主动</li>
+                                <li><strong>分层信息架构</strong>：从全局到细节，支持深度数据钻取分析</li>
+                            </ul>
+                        </div>
+                        <div class="bg-gray-800/50 p-5 rounded-lg border border-gray-700">
+                            <h5 class="font-bold mb-3 text-green-400">解决的用户痛点</h5>
+                            <p class="text-gray-300 mb-3 text-sm">传统电力监控系统信息分散，告警被动，缺乏预测能力，导致运维响应慢，设备停机风险高。</p>
+                            <div class="flex items-center text-green-300 text-sm">
+                                <i class="fas fa-check-circle mr-2"></i>
+                                <span>GridGuard将故障预测准确率提升至85%以上，非计划停机减少30%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 设计亮点总结 -->
+            <div class="bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-xl p-8 border border-blue-800/30">
+                <h3 class="text-2xl font-bold mb-6 text-gray-200">GridGuard设计亮点总结</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-gray-900/50 p-5 rounded-xl backdrop-blur-sm border border-gray-700">
+                        <div class="w-12 h-12 bg-blue-900/30 rounded-xl flex items-center justify-center mb-4 border border-blue-800/50">
+                            <i class="fas fa-brain text-blue-400 text-xl"></i>
+                        </div>
+                        <h5 class="font-bold mb-2 text-gray-200">AI预测性维护</h5>
+                        <p class="text-sm text-gray-400">基于机器学习预测设备故障，提前预警而非被动响应</p>
+                    </div>
+                    
+                    <div class="bg-gray-900/50 p-5 rounded-xl backdrop-blur-sm border border-gray-700">
+                        <div class="w-12 h-12 bg-green-900/30 rounded-xl flex items-center justify-center mb-4 border border-green-800/50">
+                            <i class="fas fa-eye text-green-400 text-xl"></i>
+                        </div>
+                        <h5 class="font-bold mb-2 text-gray-200">全局可视化监控</h5>
+                        <p class="text-sm text-gray-400">大屏高信息密度展示，关键状态3秒内可感知</p>
+                    </div>
+                    
+                    <div class="bg-gray-900/50 p-5 rounded-xl backdrop-blur-sm border border-gray-700">
+                        <div class="w-12 h-12 bg-purple-900/30 rounded-xl flex items-center justify-center mb-4 border border-purple-800/50">
+                            <i class="fas fa-chart-network text-purple-400 text-xl"></i>
+                        </div>
+                        <h5 class="font-bold mb-2 text-gray-200">智能决策支持</h5>
+                        <p class="text-sm text-gray-400">数据驱动维护决策，优化资源分配与维护策略</p>
+                    </div>
+                    
+                    <div class="bg-gray-900/50 p-5 rounded-xl backdrop-blur-sm border border-gray-700">
+                        <div class="w-12 h-12 bg-amber-900/30 rounded-xl flex items-center justify-center mb-4 border border-amber-800/50">
+                            <i class="fas fa-tachometer-alt text-amber-400 text-xl"></i>
+                        </div>
+                        <h5 class="font-bold mb-2 text-gray-200">实时性能优化</h5>
+                        <p class="text-sm text-gray-400">支持10万+设备并发监测，告警响应时间<5秒</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer id="contact" class="bg-gray-900/90 py-12 border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-8 md:mb-0">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 grid-gradient rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-bolt text-white text-xl"></i>
+                        </div>
+                        <h2 class="heading-font text-2xl font-bold">Grid<span class="grid-gradient-text">Guard</span></h2>
+                    </div>
+                    <p class="text-gray-400 max-w-md">电力设备健康监测与预测性维护管理系统，保障电网安全稳定运行。</p>
+                </div>
+                
+                <div class="text-center md:text-right">
+                    <h3 class="text-lg font-bold mb-4 text-gray-200">体验GridGuard原型</h3>
+                    <button id="demo-btn" class="px-6 py-3 grid-gradient text-white rounded-lg font-medium hover:opacity-90 transition">
+                        <i class="fas fa-play-circle mr-2"></i>启动大屏演示
+                    </button>
+                    <p class="text-gray-500 text-sm mt-3">基于HTML/CSS/JS构建的4K大屏交互原型</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-10 pt-8 text-center text-gray-500 text-sm">
+                <p>© 2020 骆健恒 | 本原型为概念设计展示，所有数据和界面均为模拟</p>
+                <p class="mt-2">设计理念：工业科技美学 · 预测性维护 · 全局可视化监控 · 智能决策支持</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 交互演示弹窗 -->
+    <div id="demo-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+        <div class="bg-gray-900 rounded-2xl max-w-4xl w-full mx-4 overflow-hidden border border-gray-800">
+            <div class="flex justify-between items-center p-6 border-b border-gray-800">
+                <h3 class="text-xl font-bold text-gray-200">GridGuard大屏交互演示</h3>
+                <button id="close-demo" class="text-gray-500 hover:text-gray-300">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="lg:w-1/2">
+                        <h4 class="text-lg font-bold mb-4 text-gray-200">体验说明</h4>
+                        <ul class="list-disc pl-5 space-y-3 text-gray-300 mb-6">
+                            <li>点击大屏中的关键指标卡片查看详细数据</li>
+                            <li>点击地图中的设备节点查看设备详情</li>
+                            <li>点击告警列表项查看告警详情和处理建议</li>
+                            <li>点击预测性维护建议查看详细维护方案</li>
+                            <li>体验"一键生成维护工单"功能</li>
+                        </ul>
+                        
+                        <div class="bg-gray-800/50 p-5 rounded-xl border border-gray-700">
+                            <h5 class="font-bold mb-3 text-blue-400">核心交互亮点</h5>
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-map-marker-alt text-green-400 mr-3"></i>
+                                <span class="text-gray-300">GIS地理可视化：直观展示设备分布与状态</span>
+                            </div>
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-bell text-amber-400 mr-3"></i>
+                                <span class="text-gray-300">智能告警分级：紧急/重要/预测三级告警体系</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-tools text-purple-400 mr-3"></i>
+                                <span class="text-gray-300">预测性维护：AI算法提前预测设备故障</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:w-1/2">
+                        <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                            <div class="text-center mb-6">
+                                <div class="text-2xl font-bold mb-2 text-gray-200">GridGuard</div>
+                                <div class="text-gray-400">电力设备健康监测系统</div>
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="bg-gray-900 rounded-xl p-4 text-center proto-interactive">
+                                    <i class="fas fa-heartbeat text-blue-400 text-xl mb-2"></i>
+                                    <div class="text-gray-300 text-sm">健康监测</div>
+                                </div>
+                                <div class="bg-gray-900 rounded-xl p-4 text-center proto-interactive">
+                                    <i class="fas fa-brain text-green-400 text-xl mb-2"></i>
+                                    <div class="text-gray-300 text-sm">预测分析</div>
+                                </div>
+                                <div class="bg-gray-900 rounded-xl p-4 text-center proto-interactive">
+                                    <i class="fas fa-tools text-purple-400 text-xl mb-2"></i>
+                                    <div class="text-gray-300 text-sm">维护管理</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 text-center text-gray-500 text-sm">
+                                <p>点击大屏中的交互元素开始体验GridGuard</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800/50 p-4 text-center border-t border-gray-800">
+                <button id="start-demo" class="px-6 py-3 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-lg font-medium hover:opacity-90 transition">
+                    <i class="fas fa-play mr-2"></i>开始体验
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            fontFamily: "'Noto Sans SC', Tahoma, Arial, Roboto, sans-serif",
+            themeVariables: {
+                primaryColor: '#1e3a8a',
+                primaryTextColor: '#e2e8f0',
+                primaryBorderColor: '#334155',
+                lineColor: '#3b82f6',
+                secondaryColor: '#0f172a',
+                tertiaryColor: '#1e293b'
+            }
+        });
+        
+        // 原型交互元素反馈
+        document.querySelectorAll('.proto-interactive').forEach(element => {
+            element.addEventListener('click', function() {
+                const action = this.getAttribute('data-action');
+                
+                switch(action) {
+                    case 'overview':
+                        showToast('打开设备健康总览', 'info');
+                        break;
+                    case 'alerts':
+                        showToast('查看告警中心', 'warning');
+                        break;
+                    case 'predictions':
+                        showToast('查看预测性维护分析', 'info');
+                        break;
+                    case 'efficiency':
+                        showToast('查看维护效率分析', 'info');
+                        break;
+                    case 'alert-detail':
+                        showToast('打开告警详情，查看处理建议', 'warning');
+                        break;
+                    case 'maintenance-detail':
+                        showToast('查看预测性维护详细方案', 'info');
+                        break;
+                    case 'view-all-alerts':
+                        showToast('打开全部告警列表', 'info');
+                        break;
+                    case 'create-workorder':
+                        showToast('维护工单生成成功，已分配给最近运维团队', 'success');
+                        break;
+                    default:
+                        // 默认反馈
+                        this.classList.add('bg-gray-800/50');
+                        setTimeout(() => {
+                            this.classList.remove('bg-gray-800/50');
+                        }, 300);
+                }
+            });
+        });
+        
+        // 演示弹窗功能
+        const demoBtn = document.getElementById('demo-btn');
+        const demoModal = document.getElementById('demo-modal');
+        const closeDemo = document.getElementById('close-demo');
+        const startDemo = document.getElementById('start-demo');
+        
+        if (demoBtn) {
+            demoBtn.addEventListener('click', () => {
+                demoModal.classList.remove('hidden');
+            });
+        }
+        
+        if (closeDemo) {
+            closeDemo.addEventListener('click', () => {
+                demoModal.classList.add('hidden');
+            });
+        }
+        
+        if (startDemo) {
+            startDemo.addEventListener('click', () => {
+                demoModal.classList.add('hidden');
+                // 滚动到原型部分
+                document.getElementById('prototype').scrollIntoView({ behavior: 'smooth' });
+                showToast('开始体验GridGuard大屏监控系统', 'success');
+            });
+        }
+        
+        // 点击模态框外部关闭
+        demoModal.addEventListener('click', (e) => {
+            if (e.target === demoModal) {
+                demoModal.classList.add('hidden');
+            }
+        });
+        
+        // Toast提示函数
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-green-900/80 border-green-800',
+                error: 'bg-red-900/80 border-red-800',
+                info: 'bg-blue-900/80 border-blue-800',
+                warning: 'bg-amber-900/80 border-amber-800'
+            };
+            
+            const icons = {
+                success: 'check-circle',
+                error: 'exclamation-circle',
+                info: 'info-circle',
+                warning: 'exclamation-triangle'
+            };
+            
+            toast.className = `fixed top-6 right-6 ${colors[type] || 'bg-blue-900/80'} text-gray-200 px-6 py-3 rounded-lg shadow-lg z-50 border transform transition-transform duration-300 translate-x-full backdrop-blur-sm`;
+            toast.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${icons[type] || 'info-circle'} mr-3"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // 触发动画
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+                toast.classList.add('translate-x-0');
+            }, 10);
+            
+            // 移除Toast
+            setTimeout(() => {
+                toast.classList.remove('translate-x-0');
+                toast.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+        
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navTabs = document.querySelectorAll('.nav-tab');
+            const sections = ['prd', 'design-system', 'prototype'];
+            
+            let currentSection = '';
+            sections.forEach(section => {
+                const element = document.getElementById(section);
+                if (element) {
+                    const rect = element.getBoundingClientRect();
+                    if (rect.top <= 100 && rect.bottom >= 100) {
+                        currentSection = section;
+                    }
+                }
+            });
+            
+            navTabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('href') === `#${currentSection}`) {
+                    tab.classList.add('active');
+                }
+            });
+        });
+        
+        // 模拟实时数据更新
+        let updateCount = 0;
+        function updateMockData() {
+            if (updateCount % 10 === 0) {
+                // 每10次更新模拟一次告警变化
+                const alertElement = document.querySelector('[data-action="alerts"]');
+                if (alertElement) {
+                    const alertCount = Math.floor(Math.random() * 3) + 6;
+                    alertElement.querySelector('.text-3xl').textContent = alertCount;
+                    
+                    if (alertCount > 10) {
+                        alertElement.querySelector('.text-3xl').classList.remove('text-amber-400');
+                        alertElement.querySelector('.text-3xl').classList.add('text-red-400');
+                    } else {
+                        alertElement.querySelector('.text-3xl').classList.remove('text-red-400');
+                        alertElement.querySelector('.text-3xl').classList.add('text-amber-400');
+                    }
+                }
+            }
+            
+            updateCount++;
+        }
+        
+        // 页面加载完成后显示欢迎提示
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                showToast('欢迎体验GridGuard电力设备健康监测系统', 'info');
+            }, 1000);
+            
+            // 启动模拟数据更新
+            setInterval(updateMockData, 5000);
+        });
+    </script>
+</body>
+</html>
